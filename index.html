@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mi cartera</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#171513">
+<link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Cartera">
+</head><body>
+<header class="band">
+<div class="top"><span id="status" class="status">Cargando…</span>
+<div class="actions"><button id="btnOp" class="primary">+ Operación</button><button id="btnAlerts">Alertas</button><button id="btnSync">GitHub</button><button id="btnRefresh">Actualizar</button><button id="btnImport">Archivo</button></div></div>
+<p id="pending" class="pending" hidden></p>
+<h1 id="hl">Tu cartera</h1>
+<p class="sub" id="sub"></p>
+<div class="kpis" id="kpis"></div>
+</header>
+<main id="main">
+
+<section class="band" style="padding-top:0"><div class="panel">
+<div class="phead"><div><h2>Análisis</h2><p class="sub small">Con precios de cierre diarios desde tu primera compra. Hoy usa el precio en vivo.</p></div>
+<div class="seg" role="group" aria-label="Moneda" id="cur"><button data-v="ars" aria-pressed="true">Pesos</button><button data-v="usd" aria-pressed="false">Dólares MEP</button></div></div>
+
+<h3>Retornos</h3>
+<div class="chtools"><div class="seg" role="group" aria-label="Período" id="chMode"><button data-v="d" aria-pressed="true">Diario</button><button data-v="m" aria-pressed="false">Mensual</button></div>
+<div class="seg" role="group" aria-label="Unidad" id="chUnit"><button data-v="n" aria-pressed="true">Nominal</button><button data-v="p" aria-pressed="false">%</button></div></div>
+<p class="small muted" id="chSum"></p>
+<div id="chart" class="chart"></div>
+
+<h3>Rendimiento acumulado vs. referencias</h3>
+<p class="small muted" id="bmNote"></p>
+<div class="legend" id="bmLegend"></div>
+<div id="bench" class="chart"></div>
+
+<h3>Riesgo</h3>
+<div class="kpis small4" id="risk"></div>
+
+<h3>Aporte de cada activo</h3>
+<div class="chtools"><label class="small muted">Período <select id="attrSel"></select></label></div>
+<div class="bars" id="attr"></div>
+</div></section>
+
+<section class="band grid" style="padding-top:0">
+<div class="panel"><h2>Rendimiento por activo</h2><p class="sub small">Desde cada compra, ponderado por lote.</p>
+<div class="seg" role="group" aria-label="Medida" id="retMode"><button data-m="u" aria-pressed="true">En dólares MEP</button><button data-m="a" aria-pressed="false">En pesos</button><button data-m="r" aria-pressed="false">Pesos reales (IPC)</button></div>
+<div class="bars" id="bars"></div></div>
+<div class="panel"><h2>Exposición</h2><p class="sub small">Peso sobre el valor total.</p>
+<div class="seg" role="group" aria-label="Agrupar" id="expMode"><button data-v="activo" aria-pressed="true">Activo</button><button data-v="sector" aria-pressed="false">Sector</button><button data-v="pais" aria-pressed="false">País</button><button data-v="moneda" aria-pressed="false">Moneda</button></div>
+<div class="al" id="al"></div></div>
+</section>
+
+<section class="band" style="padding-top:0"><div class="panel">
+<h2>Posiciones abiertas</h2><p class="sub small">Tocá un activo para ver sus lotes. ● precio en vivo · ○ precio manual.</p>
+<div class="scroll"><table id="tb"><thead><tr><th>Activo</th><th>Cant.</th><th>Precio hoy</th><th>Var. día</th><th>PPC USD</th><th>Hoy USD</th><th>Costo ARS</th><th>Valor ARS</th><th>Costo USD</th><th>Valor USD</th><th>Res. USD</th><th>% USD</th><th>% ARS</th><th>% real</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0" id="secRentas"><div class="panel">
+<h2>Dividendos y cupones</h2><p class="sub small">Cobros cargados con + Operación. Suman al resultado de la cartera.</p>
+<div class="scroll"><table id="trent"><thead><tr><th>Fecha</th><th>Activo</th><th>Tipo</th><th>Monto ARS</th><th>Monto USD</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0" id="secReal"><div class="panel">
+<h2>Operaciones cerradas</h2><p class="sub small">Ganancias ya realizadas, no forman parte del valor actual.</p>
+<div class="scroll"><table id="tr"><thead><tr><th>Activo</th><th>Broker</th><th>Entrada</th><th>Salida</th><th>Invertido ARS</th><th>Resultado ARS</th><th>% ARS</th><th>% USD</th><th>% real</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0" id="secOps"><div class="panel">
+<h2>Operaciones sin guardar en GitHub</h2><p class="sub small">Están solo en este dispositivo. Conectá GitHub y tocá <b>Guardar</b> para verlas en todos lados.</p>
+<div class="scroll"><table id="tops"><thead><tr><th>Fecha</th><th>Tipo</th><th>Activo</th><th>Cant.</th><th>Monto ARS</th><th>MEP</th><th></th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><h2>Cómo se calcula</h2><ul class="note">
+<li>Precios en vivo e históricos: <a href="https://data912.com">data912.com</a> (BYMA, en pesos). Se actualizan cada 60 segundos. Si un activo no aparece, se usa su <code>precio_manual</code>.</li>
+<li>Dólar MEP de hoy: <a href="https://dolarapi.com">dolarapi.com</a>; MEP histórico e IPC: <a href="https://argentinadatos.com">argentinadatos.com</a>. Si el IPC no responde, se usa la tabla del JSON.</li>
+<li>Costo en USD: costo en pesos de cada lote ÷ MEP de su fecha. PPC USD = costo USD ÷ cantidad. ON: precio por cada US$ 1 nominal.</li>
+<li>Retornos diarios: resultado del día ÷ valor al inicio del día más compras del día; mensual y acumulado = encadenado. Excluye las operaciones cerradas antes de usar la app. La ON no tiene historia: su resultado aparece el día de hoy.</li>
+<li>Riesgo: máxima caída = peor baja desde un máximo del rendimiento acumulado; volatilidad = desvío de los retornos diarios × √252.</li>
+<li>Exposición: los CEDEARs siguen al dólar, así que cuentan como USD. Podés corregir sector, país o moneda en <code>meta</code> del JSON.</li>
+<li>Alertas: avisan en este dispositivo mientras la app está abierta o en segundo plano reciente; no hay servidor que las mande con la app cerrada.</li>
+<li>No es asesoramiento financiero.</li></ul></section>
+</main>
+
+<dialog id="dlg"><form method="dialog">
+<h2>Archivo</h2>
+<p class="sub small">Cargá un <code>portfolio.json</code> en este dispositivo, o descargá el actual con tus operaciones.</p>
+<input type="file" id="file" accept=".json,application/json">
+<textarea id="paste" rows="7" placeholder='{"lotes":[...]}'></textarea>
+<p id="dlgErr" class="neg small"></p>
+<div class="actions"><button type="button" id="btnLoad" class="primary">Cargar</button><button type="button" id="btnExport">Descargar JSON</button><button type="button" id="btnClear">Volver a la del repo</button><button value="cancel">Cerrar</button></div>
+</form></dialog>
+
+<dialog id="dlgOp"><form id="opForm">
+<h2>Nueva operación</h2>
+<div class="seg" role="group" aria-label="Tipo" id="opTipo"><button type="button" data-t="compra" aria-pressed="true">Compra</button><button type="button" data-t="venta" aria-pressed="false">Venta</button><button type="button" data-t="renta" aria-pressed="false">Dividendo / cupón</button></div>
+<div class="fgrid">
+<label>Ticker<input id="opTicker" required autocapitalize="characters" placeholder="MELI" list="tickers"></label><datalist id="tickers"></datalist>
+<label data-only="compra">Mercado<select id="opMercado"><option value="cedear">CEDEAR</option><option value="stock">Acción argentina</option><option value="corp">ON (ticker en pesos, termina en O)</option></select></label>
+<label>Fecha<input id="opFecha" type="date" required></label>
+<label>Broker<input id="opBroker" placeholder="Cocos"></label>
+<label data-hide="renta">Cantidad<input id="opCant" inputmode="decimal" placeholder="100"></label>
+<label><span id="lblMonto">Monto total pagado ARS (con comisiones)</span><input id="opMonto" inputmode="decimal" required placeholder="2.259.000"></label>
+<label>MEP de ese día<input id="opMep" inputmode="decimal" required></label>
+<label data-only="compra">Precio unitario hoy (opcional)<input id="opPx" inputmode="decimal" placeholder="lo toma en vivo"></label>
+</div>
+<p class="small muted" id="opHint"></p>
+<p id="opErr" class="neg small"></p>
+<div class="actions"><button type="submit" class="primary">Guardar</button><button type="button" id="opCancel">Cancelar</button></div>
+</form></dialog>
+
+<dialog id="dlgSync"><form id="syncForm">
+<h2>Sincronizar con GitHub</h2>
+<p class="sub small">Tus operaciones se guardan en <code>portfolio.json</code> de tu repo y aparecen en todos tus dispositivos.</p>
+<ol class="small steps"><li>En github.com: Settings → Developer settings → Fine-grained tokens → <b>Generate new token</b>.</li>
+<li>Repository access: <b>Only select repositories</b> → tu repo <code>cartera</code>.</li>
+<li>Permissions → Repository → <b>Contents: Read and write</b>. Generalo y pegalo acá.</li></ol>
+<div class="fgrid">
+<label>Usuario<input id="ghOwner" required autocapitalize="off"></label>
+<label>Repo<input id="ghRepo" required autocapitalize="off"></label>
+</div>
+<label class="small muted">Token<input id="ghToken" type="password" autocomplete="off" required></label>
+<p class="small muted">El token queda guardado solo en este navegador. Cargalo en cada dispositivo que uses.</p>
+<p id="syncErr" class="neg small"></p>
+<div class="actions"><button type="submit" class="primary">Conectar</button><button type="button" id="ghSave">Guardar ahora</button><button type="button" id="ghOff">Desconectar</button><button type="button" id="syncCancel">Cerrar</button></div>
+</form></dialog>
+
+<dialog id="dlgAlerts"><form id="alForm">
+<h2>Alertas de precio</h2>
+<p class="sub small">Te avisa con una notificación cuando el precio en pesos cruza el valor.</p>
+<div class="fgrid">
+<label>Ticker<input id="alTicker" required autocapitalize="characters" list="tickers"></label>
+<label>Cuando<select id="alCond"><option value=">">sube por encima de</option><option value="<">baja por debajo de</option></select></label>
+<label>Precio ARS<input id="alPx" inputmode="decimal" required></label>
+<label>Mercado<select id="alMk"><option value="cedear">CEDEAR</option><option value="stock">Acción argentina</option><option value="corp">ON (cada 100 VN)</option></select></label>
+</div>
+<p id="alErr" class="neg small"></p>
+<div class="actions"><button type="submit" class="primary">Agregar</button><button type="button" id="alClose">Cerrar</button></div>
+<div class="scroll"><table id="tal"><thead><tr><th>Activo</th><th>Condición</th><th>Precio</th><th>Hoy</th><th>Estado</th><th></th></tr></thead><tbody></tbody></table></div>
+</form></dialog>
+
+<div id="tip"></div>
+<script src="app.js"></script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body></html>
