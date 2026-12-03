@@ -1,0 +1,46 @@
+{
+ "nombre": "Cartera de ejemplo",
+ "actualizado": "2026-12-01",
+ "mep_manual": 1657.25,
+ "ipc_mensual": {
+  "2026-01": 2.9,
+  "2026-02": 2.9,
+  "2026-03": 3.4,
+  "2026-04": 2.6,
+  "2026-05": 2.1,
+  "2026-06": 1.9,
+  "2026-07": 2.1,
+  "2026-08": 1.7,
+  "2026-09": 1.9,
+  "2026-10": 2.2,
+  "2026-11": 2.0
+ },
+ "ipc_estimados": [
+  "2026-11"
+ ],
+ "lotes": [
+  {
+   "ticker": "SPY",
+   "mercado": "cedear",
+   "broker": "Broker",
+   "tipo": "CEDEAR",
+   "fecha": "2026-03-02",
+   "cantidad": 10,
+   "costo_ars": 470000,
+   "mep_compra": 1418.02,
+   "precio_manual": 50000
+  },
+  {
+   "ticker": "GGAL",
+   "mercado": "stock",
+   "broker": "Broker",
+   "tipo": "Acción AR",
+   "fecha": "2026-05-04",
+   "cantidad": 100,
+   "costo_ars": 600000,
+   "mep_compra": 1429.46,
+   "precio_manual": 4900
+  }
+ ],
+ "cerradas": []
+}

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mi cartera</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="band">
+<div class="top"><span id="status" class="status">Cargando…</span>
+<div class="actions"><button id="btnRefresh">Actualizar</button><button id="btnImport">Cargar cartera</button><button id="btnExport">Descargar JSON</button></div></div>
+<h1 id="hl">Tu cartera</h1>
+<p class="sub" id="sub"></p>
+<div class="kpis" id="kpis"></div>
+</header>
+<main id="main">
+<section class="band grid" style="padding-top:0">
+<div class="panel"><h2>Rendimiento por activo</h2><p class="sub small">Desde cada compra, ponderado por lote.</p>
+<div class="seg" role="group" aria-label="Medida"><button data-m="u" aria-pressed="true">En dólares MEP</button><button data-m="a" aria-pressed="false">En pesos</button><button data-m="r" aria-pressed="false">Pesos reales (IPC)</button></div>
+<div class="bars" id="bars"></div></div>
+<div class="panel"><h2>Composición</h2><p class="sub small">Peso sobre el valor total.</p><div class="al" id="al"></div></div>
+</section>
+<section class="band" style="padding-top:0"><div class="panel">
+<h2>Posiciones abiertas</h2><p class="sub small">Tocá un activo para ver sus lotes. ● en vivo · ○ precio manual.</p>
+<div class="scroll"><table id="tb"><thead><tr><th>Activo</th><th>Cant.</th><th>Precio hoy</th><th>Var. día</th><th>PPC USD</th><th>Hoy USD</th><th>Costo ARS</th><th>Valor ARS</th><th>Costo USD</th><th>Valor USD</th><th>Res. USD</th><th>% USD</th><th>% ARS</th><th>% real</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+</div></section>
+<section class="band" style="padding-top:0" id="secReal"><div class="panel">
+<h2>Operaciones cerradas</h2><p class="sub small">Ganancias ya realizadas, no forman parte del valor actual.</p>
+<div class="scroll"><table id="tr"><thead><tr><th>Activo</th><th>Broker</th><th>Entrada</th><th>Salida</th><th>Invertido ARS</th><th>Resultado ARS</th><th>% ARS</th><th>% USD</th><th>% real</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+</div></section>
+<section class="band" style="padding-top:0"><h2>Cómo se calcula</h2><ul class="note">
+<li>Precios en vivo: <a href="https://data912.com">data912.com</a> (último operado en BYMA, 24hs). Se actualizan cada 60 segundos. Si un activo no aparece, se usa su <code>precio_manual</code>.</li>
+<li>MEP de hoy: <a href="https://dolarapi.com">dolarapi.com</a> (dólar bolsa, promedio compra/venta); si falla, AL30/AL30D de data912; si falla, <code>mep_manual</code>.</li>
+<li>Costo en USD: costo en pesos de cada lote ÷ MEP de su fecha (<code>mep_compra</code>). PPC USD = suma de costos USD ÷ cantidad. ON: precio por cada US$ 1 nominal.</li>
+<li>Inflación: tabla <code>ipc_mensual</code> del JSON, prorrateada por día. <span id="ipcNote"></span></li>
+<li>Tu cartera se guarda solo en este navegador. No es asesoramiento financiero.</li></ul></section>
+</main>
+<dialog id="dlg"><form method="dialog" id="dlgForm">
+<h2>Cargar cartera</h2>
+<p class="sub small">Elegí tu archivo <code>.json</code> o pegalo abajo. Queda guardado solo en este navegador.</p>
+<input type="file" id="file" accept=".json,application/json">
+<textarea id="paste" rows="8" placeholder='{"lotes":[...]}'></textarea>
+<p id="dlgErr" class="neg small"></p>
+<div class="actions"><button type="button" id="btnExample">Ver ejemplo</button><button type="button" id="btnClear">Borrar cartera</button><button type="button" id="btnLoad" class="primary">Cargar</button><button value="cancel">Cerrar</button></div>
+</form></dialog>
+<div id="tip"></div>
+<script src="app.js"></script>
+</body></html>
