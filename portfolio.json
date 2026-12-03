@@ -1,0 +1,218 @@
+{
+ "nombre": "Mi cartera",
+ "actualizado": "2026-12-01",
+ "mep_manual": 1657.25,
+ "ipc_mensual": {
+  "2026-01": 2.9,
+  "2026-02": 2.9,
+  "2026-03": 3.4,
+  "2026-04": 2.6,
+  "2026-05": 2.1,
+  "2026-06": 1.9,
+  "2026-07": 2.1,
+  "2026-08": 1.7,
+  "2026-09": 1.9,
+  "2026-10": 2.2,
+  "2026-11": 2.0
+ },
+ "ipc_estimados": [
+  "2026-11"
+ ],
+ "lotes": [
+  {
+   "ticker": "QQQ",
+   "mercado": "cedear",
+   "broker": "Cocos",
+   "tipo": "CEDEAR",
+   "fecha": "2026-09-02",
+   "cantidad": 106,
+   "costo_ars": 6033231.55,
+   "mep_compra": 1533.04,
+   "precio_manual": 58500
+  },
+  {
+   "ticker": "QQQ",
+   "mercado": "cedear",
+   "broker": "Cocos",
+   "tipo": "CEDEAR",
+   "fecha": "2026-11-27",
+   "cantidad": 60,
+   "costo_ars": 3396575.71,
+   "mep_compra": 1656.79,
+   "precio_manual": 58500
+  },
+  {
+   "ticker": "YM44O",
+   "mercado": "corp",
+   "broker": "Cocos",
+   "tipo": "ON USD",
+   "fecha": "2026-11-27",
+   "cantidad": 5029,
+   "costo_ars": 8096043.77,
+   "mep_compra": 1656.79,
+   "precio_manual": 159250.0
+  },
+  {
+   "ticker": "BRKB",
+   "mercado": "cedear",
+   "broker": "Broker 2",
+   "tipo": "CEDEAR",
+   "fecha": "2026-02-23",
+   "cantidad": 163,
+   "costo_ars": 5281200,
+   "mep_compra": 1392.86,
+   "precio_manual": 45720
+  },
+  {
+   "ticker": "BRKB",
+   "mercado": "cedear",
+   "broker": "Broker 2",
+   "tipo": "CEDEAR",
+   "fecha": "2026-03-02",
+   "cantidad": 45,
+   "costo_ars": 1494900,
+   "mep_compra": 1418.02,
+   "precio_manual": 45720
+  },
+  {
+   "ticker": "MELI",
+   "mercado": "cedear",
+   "broker": "Broker 2",
+   "tipo": "CEDEAR",
+   "fecha": "2026-02-27",
+   "cantidad": 136,
+   "costo_ars": 2936240,
+   "mep_compra": 1422.03,
+   "precio_manual": 22590
+  },
+  {
+   "ticker": "MELI",
+   "mercado": "cedear",
+   "broker": "Broker 2",
+   "tipo": "CEDEAR",
+   "fecha": "2026-10-26",
+   "cantidad": 132,
+   "costo_ars": 2942280,
+   "mep_compra": 1571.67,
+   "precio_manual": 22590
+  },
+  {
+   "ticker": "MELI",
+   "mercado": "cedear",
+   "broker": "Broker 2",
+   "tipo": "CEDEAR",
+   "fecha": "2026-11-12",
+   "cantidad": 94,
+   "costo_ars": 1942980,
+   "mep_compra": 1577.51,
+   "precio_manual": 22590
+  },
+  {
+   "ticker": "GOOGL",
+   "mercado": "cedear",
+   "broker": "Broker 2",
+   "tipo": "CEDEAR",
+   "fecha": "2026-10-29",
+   "cantidad": 431,
+   "costo_ars": 3471705,
+   "mep_compra": 1563.11,
+   "precio_manual": 9065
+  },
+  {
+   "ticker": "NVDA",
+   "mercado": "cedear",
+   "broker": "Broker 2",
+   "tipo": "CEDEAR",
+   "fecha": "2026-11-12",
+   "cantidad": 258,
+   "costo_ars": 2938620,
+   "mep_compra": 1577.51,
+   "precio_manual": 11480
+  },
+  {
+   "ticker": "YPFD",
+   "mercado": "stock",
+   "broker": "Broker 2",
+   "tipo": "Acción AR",
+   "fecha": "2026-11-30",
+   "cantidad": 194,
+   "costo_ars": 1128110,
+   "mep_compra": 1657.25,
+   "precio_manual": 6235
+  },
+  {
+   "ticker": "NBIS",
+   "mercado": "cedear",
+   "broker": "Broker 2",
+   "tipo": "CEDEAR",
+   "fecha": "2026-11-30",
+   "cantidad": 234,
+   "costo_ars": 1473030,
+   "mep_compra": 1657.25,
+   "precio_manual": 6940
+  },
+  {
+   "ticker": "AMD",
+   "mercado": "cedear",
+   "broker": "Broker 2",
+   "tipo": "CEDEAR",
+   "fecha": "2026-11-30",
+   "cantidad": 38,
+   "costo_ars": 2873750,
+   "mep_compra": 1657.25,
+   "precio_manual": 80675
+  }
+ ],
+ "cerradas": [
+  {
+   "activo": "YPFD (trade)",
+   "broker": "Broker 2",
+   "entrada": "2026-02-27",
+   "salida": "2026-03-06",
+   "invertido_ars": 1896250,
+   "cobrado_ars": 2055350,
+   "invertido_usd": 1333.48,
+   "cobrado_usd": 1433.58
+  },
+  {
+   "activo": "SPY",
+   "broker": "Broker 2",
+   "entrada": "2026-03-31",
+   "salida": "2026-04-16",
+   "invertido_ars": 10324480,
+   "cobrado_ars": 11085300,
+   "invertido_usd": 7206.56,
+   "cobrado_usd": 7858.4
+  },
+  {
+   "activo": "LECAPSA",
+   "broker": "Broker 2",
+   "entrada": "2026-02-12",
+   "salida": "2026-03-30",
+   "invertido_ars": 5000000,
+   "cobrado_ars": 5241185.49,
+   "invertido_usd": 3524.03,
+   "cobrado_usd": 3658.39
+  },
+  {
+   "activo": "BCAHA",
+   "broker": "Broker 2",
+   "entrada": "2026-02-12",
+   "salida": "2026-03-30",
+   "invertido_ars": 5000000,
+   "cobrado_ars": 5294330.6,
+   "invertido_usd": 3524.03,
+   "cobrado_usd": 3695.48
+  },
+  {
+   "activo": "COCOSPPA",
+   "broker": "Cocos",
+   "entrada": "2026-06-29",
+   "salida": "2026-11-25",
+   "invertido_ars": 31555000,
+   "cobrado_ars": 34204009.65,
+   "invertido_usd": 20910.69,
+   "cobrado_usd": 20850.91
+  }
+ ]
+}

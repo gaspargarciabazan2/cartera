@@ -47,3 +47,8 @@ dialog textarea{font:13px/1.4 ui-monospace,monospace}
 #tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--pan);padding:6px 9px;font-size:13px;display:none;z-index:5;max-width:260px}
 @media(max-width:600px){table{font-size:13px}.br{grid-template-columns:56px minmax(0,1fr) 54px}}
 @media(prefers-reduced-motion:no-preference){.tr i,.al .t i{transition:width .4s,left .4s}}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin-top:8px}
+@media(max-width:520px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+.fgrid label{font-size:14px;color:var(--mut)}
+.fgrid input,.fgrid select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;min-height:44px;background:var(--bg);color:var(--ink);border:1px solid var(--rule);padding:6px 8px}
+.del{min-height:34px;padding:0 10px;font-size:13px}
