@@ -1,6 +1,6 @@
 /* Mi cartera — web app estática (GitHub Pages). Precios en vivo: data912 + dolarapi. */
 (() => {
-  const LS = 'cartera.v1';
+  const LS = 'cartera.v1', LSOPS = 'cartera.ops.v1';
   const SRC = {
     cedear: 'https://data912.com/live/arg_cedears',
     stock: 'https://data912.com/live/arg_stocks',
@@ -11,7 +11,7 @@
   const REFRESH_MS = 60000;
   const $ = s => document.querySelector(s);
 
-  let port = null, live = {}, mepHoy = null, mepSrc = '', mode = 'u', lastOk = null;
+  let base = null, port = null, ops = [], live = {}, mepHoy = null, mepSrc = '', mode = 'u', lastOk = null;
   const open = new Set();
 
   // ---------- formato ----------
@@ -41,6 +41,33 @@
     }
     return idx;
   }
+
+  // ---------- cartera efectiva (base + operaciones locales, ventas FIFO) ----------
+  function build() {
+    const ids = new Set([...(base.lotes || []), ...(base.ventas || [])].map(x => x.id).filter(Boolean));
+    const mine = ops.filter(o => !ids.has(o.id));
+    const lotes = [...(base.lotes || []), ...mine.filter(o => o.op === 'compra')].map(l => ({ ...l }));
+    const ventas = [...(base.ventas || []), ...mine.filter(o => o.op === 'venta')].sort((a, b) => a.fecha.localeCompare(b.fecha));
+    const cerradas = [...(base.cerradas || [])];
+    for (const v of ventas) {
+      let q = v.cantidad, ca = 0, cu = 0, ent = null;
+      const ls = lotes.filter(l => l.ticker === v.ticker && l.fecha <= v.fecha).sort((a, b) => a.fecha.localeCompare(b.fecha));
+      for (const l of ls) {
+        if (q <= 1e-9) break;
+        const take = Math.min(q, l.cantidad); if (take <= 0) continue;
+        const part = l.costo_ars * take / l.cantidad;
+        ca += part; cu += part / l.mep_compra; ent = ent || l.fecha;
+        l.cantidad -= take; l.costo_ars -= part; q -= take;
+      }
+      const sold = v.cantidad - q;
+      if (sold > 0) {
+        const f = sold / v.cantidad;
+        cerradas.push({ activo: v.ticker, broker: v.broker || '', entrada: ent, salida: v.fecha, invertido_ars: ca, cobrado_ars: v.monto_ars * f, invertido_usd: cu, cobrado_usd: v.monto_ars * f / v.mep });
+      }
+    }
+    port = { ...base, lotes: lotes.filter(l => l.cantidad > 1e-9), cerradas };
+  }
+  const saveOps = () => { try { localStorage.setItem(LSOPS, JSON.stringify(ops)); } catch (e) {} };
 
   // ---------- datos en vivo ----------
   const getJSON = async (u, t = 12000) => {
@@ -148,6 +175,11 @@
     $('#tr tbody').innerHTML = RZ.map(r => `<tr><td><b>${esc(r.activo)}</b></td><td>${esc(r.broker)}</td><td>${esc(fd(r.entrada))}</td><td>${esc(fd(r.salida))}</td><td>${fA(r.invertido_ars)}</td><td class="${cls(r.cobrado_ars - r.invertido_ars)}">${fA(r.cobrado_ars - r.invertido_ars)}</td><td class="${cls(r.cobrado_ars / r.invertido_ars - 1)}">${fP(r.cobrado_ars / r.invertido_ars - 1)}</td><td class="${cls(r.cobrado_usd / r.invertido_usd - 1)}">${fP(r.cobrado_usd / r.invertido_usd - 1)}</td><td class="${cls(r.cobrado_ars / r.invertido_ars / r.infl - 1)}">${fP(r.cobrado_ars / r.invertido_ars / r.infl - 1)}</td></tr>`).join('');
     $('#tr tfoot').innerHTML = RZ.length ? `<tr><td>Total</td><td></td><td></td><td></td><td></td><td class="${cls(rzA)}">${fA(rzA)}</td><td></td><td>${fU(rzU)}</td><td></td></tr>` : '';
 
+    const ids = new Set([...(base.lotes || []), ...(base.ventas || [])].map(x => x.id).filter(Boolean));
+    const mine = ops.filter(o => !ids.has(o.id));
+    $('#secOps').hidden = !mine.length;
+    $('#tops tbody').innerHTML = mine.map(o => `<tr><td>${esc(fd(o.fecha))}</td><td>${o.op === 'compra' ? 'Compra' : 'Venta'}</td><td><b>${esc(o.ticker)}</b></td><td>${fN(o.cantidad)}</td><td>${fA(o.op === 'compra' ? o.costo_ars : o.monto_ars)}</td><td>${fN(o.op === 'compra' ? o.mep_compra : o.mep)}</td><td><button class="del" data-del="${esc(o.id)}">Eliminar</button></td></tr>`).join('');
+    $('#tickers').innerHTML = [...new Set(port.lotes.map(l => l.ticker))].map(t => `<option value="${esc(t)}">`).join('');
     const est = (port.ipc_estimados || []);
     $('#ipcNote').textContent = est.length ? `Meses estimados (no oficiales todavía): ${est.join(', ')}. Actualizalos en el JSON cuando salga el dato del INDEC.` : '';
   }
@@ -164,17 +196,18 @@
     return p;
   }
   function setPort(p, save = true) {
-    port = validate(p);
-    if (save) try { localStorage.setItem(LS, JSON.stringify(port)); } catch (e) {}
-    render(); refresh();
+    base = validate(p);
+    if (save) try { localStorage.setItem(LS, JSON.stringify(base)); } catch (e) {}
+    build(); render(); refresh();
   }
   async function boot() {
+    try { ops = JSON.parse(localStorage.getItem(LSOPS) || '[]') || []; } catch (e) { ops = []; }
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) {}
     if (saved) { try { setPort(saved, false); return; } catch (e) {} }
     try { const p = await getJSON('portfolio.json', 6000); setPort(p, false); return; } catch (e) {}
-    port = { nombre: 'Tu cartera', lotes: [], cerradas: [], mep_manual: 1 };
-    render(); setStatus('Sin cartera cargada');
+    base = { nombre: 'Tu cartera', lotes: [], cerradas: [], mep_manual: 1 };
+    build(); render(); setStatus('Sin cartera cargada');
     $('#dlg').showModal();
   }
 
@@ -184,18 +217,59 @@
   $('#btnRefresh').onclick = refresh;
   $('#btnImport').onclick = () => { $('#dlgErr').textContent = ''; $('#dlg').showModal(); };
   $('#btnExport').onclick = () => {
-    if (!port || !port.lotes.length) return;
+    if (!base) return;
+    const ids = new Set([...(base.lotes || []), ...(base.ventas || [])].map(x => x.id).filter(Boolean));
+    const mine = ops.filter(o => !ids.has(o.id));
+    const out = { ...base, actualizado: new Date().toISOString().slice(0, 10),
+      lotes: [...(base.lotes || []), ...mine.filter(o => o.op === 'compra')],
+      ventas: [...(base.ventas || []), ...mine.filter(o => o.op === 'venta')] };
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(port, null, 1)], { type: 'application/json' }));
-    a.download = 'mi-cartera.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' }));
+    a.download = 'portfolio.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); return;
   };
   $('#file').onchange = async e => { const f = e.target.files[0]; if (f) $('#paste').value = await f.text(); };
   $('#btnExample').onclick = async () => { try { $('#paste').value = JSON.stringify(await getJSON('portfolio.example.json'), null, 1); } catch (e) { $('#dlgErr').textContent = 'No se pudo cargar el ejemplo.'; } };
-  $('#btnClear').onclick = () => { try { localStorage.removeItem(LS); } catch (e) {} port = { nombre: 'Tu cartera', lotes: [], cerradas: [], mep_manual: 1 }; live = {}; render(); setStatus('Cartera borrada de este navegador'); };
+  $('#btnClear').onclick = async () => {
+    try { localStorage.removeItem(LS); } catch (e) {}
+    try { setPort(await getJSON('portfolio.json', 6000), false); setStatus('Volviste a la cartera del repo'); }
+    catch (e) { base = { nombre: 'Tu cartera', lotes: [], cerradas: [], mep_manual: 1 }; build(); render(); setStatus('Cartera borrada de este navegador'); }
+  };
   $('#btnLoad').onclick = () => {
     try { setPort(JSON.parse($('#paste').value)); $('#dlg').close(); }
     catch (e) { $('#dlgErr').textContent = 'No se pudo leer: ' + e.message; }
   };
+  // ---------- nueva operación ----------
+  let opT = 'compra';
+  const num = v => { v = String(v).trim(); if (!v) return NaN; if (v.includes(',')) v = v.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(v)) v = v.replace(/\./g, ''); return parseFloat(v); };
+  const setT = t => { opT = t; document.querySelectorAll('#opTipo button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
+    $('#lblMonto').textContent = t === 'compra' ? 'Monto total pagado ARS (con comisiones)' : 'Monto total cobrado ARS (neto de comisiones)'; $('#opPx').closest('label').hidden = t === 'venta'; };
+  $('#opTipo').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setT(b.dataset.t); });
+  $('#btnOp').onclick = () => {
+    $('#opForm').reset(); setT('compra'); $('#opErr').textContent = '';
+    $('#opFecha').value = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
+    $('#opMep').value = mepHoy ? fN(Math.round(mepHoy * 100) / 100) : '';
+    $('#dlgOp').showModal();
+  };
+  $('#opTicker').addEventListener('change', () => { const l = port.lotes.find(x => x.ticker === $('#opTicker').value.toUpperCase()); if (l) { $('#opMercado').value = l.mercado; $('#opBroker').value = l.broker || ''; } });
+  $('#opCancel').onclick = () => $('#dlgOp').close();
+  $('#opForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const tk = $('#opTicker').value.trim().toUpperCase(), q = num($('#opCant').value), m = num($('#opMonto').value), mep = num($('#opMep').value), f = $('#opFecha').value;
+    if (!tk || !(q > 0) || !(m > 0) || !(mep > 0) || !f) { $('#opErr').textContent = 'Completá ticker, fecha, cantidad, monto y MEP con números válidos.'; return; }
+    const id = 'op-' + Date.now().toString(36);
+    if (opT === 'venta') {
+      const have = port.lotes.filter(l => l.ticker === tk && l.fecha <= f).reduce((s, l) => s + l.cantidad, 0);
+      if (q > have + 1e-9) { $('#opErr').textContent = `Solo tenés ${fN(have)} de ${tk} a esa fecha.`; return; }
+      ops.push({ id, op: 'venta', ticker: tk, broker: $('#opBroker').value.trim(), fecha: f, cantidad: q, monto_ars: m, mep });
+    } else {
+      const mk = $('#opMercado').value, pxm = num($('#opPx').value);
+      ops.push({ id, op: 'compra', ticker: tk, mercado: mk, broker: $('#opBroker').value.trim() || 'Broker', tipo: mk === 'cedear' ? 'CEDEAR' : mk === 'stock' ? 'Acción AR' : 'ON USD',
+        fecha: f, cantidad: q, costo_ars: m, mep_compra: mep, precio_manual: pxm > 0 ? pxm : (mk === 'corp' ? m / q * 100 : m / q) });
+    }
+    saveOps(); build(); render(); refresh(); $('#dlgOp').close();
+  });
+  $('#tops').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b) return; ops = ops.filter(o => o.id !== b.dataset.del); saveOps(); build(); render(); });
+
   const tip = $('#tip');
   $('#bars').addEventListener('mousemove', e => {
     const r = e.target.closest('.br'); if (!r) { tip.style.display = 'none'; return; }
